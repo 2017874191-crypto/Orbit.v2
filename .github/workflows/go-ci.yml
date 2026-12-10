@@ -50,6 +50,10 @@ jobs:
         run: uv run --frozen --extra dev python scripts/check_public_tree.py
       - name: Test public release rules
         run: uv run --frozen --extra dev pytest tests/test_public_release_tree.py -q
+      - name: Record scheduler request fates on the clean checkout
+        run: uv run --frozen --extra dev python -m benchmarks.orbitbench.packs.runtime.scheduler_evidence run --output .orbit/evidence/ci-scheduler
+      - name: Rebuild scheduler accounting without execution
+        run: uv run --frozen --extra dev python -m benchmarks.orbitbench.packs.runtime.scheduler_evidence verify --output .orbit/evidence/ci-scheduler
       - name: Verify Workers and manager crash recovery
         shell: python
         env:

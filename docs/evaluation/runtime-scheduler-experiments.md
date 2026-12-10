@@ -19,6 +19,22 @@ stable for the full run.
 
 ## Experiment 1: session head-of-line isolation
 
+### Reproducible request accounting
+
+On a clean committed checkout, export the existing R0 workload and independently rebuild its accounting:
+
+```bash
+uv run --frozen python -m benchmarks.orbitbench.packs.runtime.scheduler_evidence run --output .orbit/evidence/scheduler-new
+uv run --frozen python -m benchmarks.orbitbench.packs.runtime.scheduler_evidence verify --output .orbit/evidence/scheduler-new
+```
+
+Use a new output directory. The manifest binds the commit, lock digest, environment, command and request-record digest.
+Each accepted request retains its ID, conversation, origin, fate, invocation count, Handle resolution and merge target.
+The verifier rejects duplicate IDs, missing fates, unresolved Handles, invocation mismatches and invalid merge targets,
+then compares its rebuilt counts with both the stored summary and original Runtime aggregate. Rejected requests,
+pool limits and lifecycle checks remain separate metrics in the manifest. Windows and Linux CI run both commands.
+The workload measures deterministic in-process correctness with a scripted runner.
+
 The control is one strict global FIFO with a fixed worker limit and
 per-session serialization. If the queue head belongs to an already-running
 session, later sessions wait. The treatment is Orbit's session Lane scheduler

@@ -61,6 +61,7 @@ class _R0Recorder:
         self.fates: dict[str, RequestFate] = {}
         self.duplicate_fates = 0
         self.invocations: Counter[str] = Counter()
+        self.merged_into: dict[str, str] = {}
         self.dispatch_overhead_ms: list[float] = []
         self.queue_wait_ms: list[float] = []
         self.execution_latency_ms: list[float] = []
@@ -155,6 +156,7 @@ class _ScriptedTurnRunner:
             if control.drain_ready is not None:
                 await control.drain_ready.wait()
                 for injected in drain():
+                    self._recorder.merged_into[_message_id(injected)] = message_id
                     self._recorder.fate(
                         _message_id(injected),
                         RequestFate.MERGED_INTO_RUNNING_TURN,
@@ -178,7 +180,7 @@ class _ScriptedTurnRunner:
             self._recorder.leave(req, started_ns)
 
 
-async def run_r0_scheduler_track() -> R0RuntimeResult:
+async def run_r0_scheduler_track(*, request_records: list[dict] | None = None) -> R0RuntimeResult:
     recorder = _R0Recorder()
     controls: dict[str, _Control] = {}
     runner = _ScriptedTurnRunner(recorder, controls)
@@ -357,6 +359,19 @@ async def run_r0_scheduler_track() -> R0RuntimeResult:
     duplicate_executions = sum(max(0, count - 1) for count in recorder.invocations.values()) + recorder.duplicate_fates
     lifecycle_contradictions = recorder.lifecycle_contradictions + len(recorder.lifecycle_active)
     fate_counts = Counter(fate.value for fate in recorder.fates.values())
+    if request_records is not None:
+        for message_id, request in recorder.requests.items():
+            request_records.append(
+                {
+                    "message_id": message_id,
+                    "conversation": _conversation(request),
+                    "origin": request.origin.value,
+                    "fate": recorder.fates[message_id].value if message_id in recorder.fates else None,
+                    "invocations": recorder.invocations[message_id],
+                    "handle_resolved": message_id in results,
+                    "merged_into": recorder.merged_into.get(message_id),
+                }
+            )
     shutdown_ids = list(handles)[-_SHUTDOWN_REQUESTS:]
     shutdown_cancelled = sum(
         recorder.fates.get(message_id)
