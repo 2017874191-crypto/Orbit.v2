@@ -47,6 +47,22 @@ go build -o orbitd.exe ./cmd/orbitd
 第二组还会真实调用 [`orbitd inspect`](orbitd.zh-CN.md#核查-unknown-任务)，核对它能读出
 `manager_restarted` 和已成功完成的 `edit_file`，并逐条比较核查前后的历史事件。
 
+## 工具完成回执发送前的故障
+
+以下离线验收在真实 `edit_file` 已返回成功、Worker 尚未序列化工具完成帧时暂停。
+同步点通过临时 `sitecustomize.py` 注入，只作用于测试子进程。测试先确认文件已写入，
+再核对管理器仅记录 `accepted / dispatching / running / tool start`，随后分别强制终止
+Worker 和管理器。暂停点由文件信号确认，无需按时间猜测故障窗口。
+
+```powershell
+.\.venv\Scripts\python.exe tests/integration/verify_orbitd_unreported_write.py --orbitd .\orbitd.exe --report "$env:TEMP\orbit-unreported-evidence.json"
+```
+
+报告路径必须是新文件。每组验收要求同键重试返回 HTTP 200 和原任务的 `unknown` 状态，
+故障前事件完整保留，文件仍只有一次写入，新 Worker 能完成下一项任务。`inspect` 只能
+显示 `edit_file start`，需要去工作区核查副作用。报告保留两个故障场景的 Turn ID、
+进程 ID、事件和核查输出。Windows/Linux CI 同时执行这项验收。
+
 ## 真实模型冒烟
 
 本机使用 Qwen3-1.7B Q4_K_M 和 llama.cpp b12651，通过 OpenAI-compatible 接口接入 Orbit 的

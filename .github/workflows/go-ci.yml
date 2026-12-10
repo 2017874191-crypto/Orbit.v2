@@ -59,7 +59,7 @@ jobs:
           import subprocess
           import sys
 
-          for script in ("verify_orbitd.py", "verify_orbitd_manager_crash.py"):
+          for script in ("verify_orbitd.py", "verify_orbitd_manager_crash.py", "verify_orbitd_unreported_write.py"):
               path = "tests/integration/" + script
               print("Running " + path, flush=True)
               result = subprocess.run(
