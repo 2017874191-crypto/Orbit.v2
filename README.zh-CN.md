@@ -8,6 +8,7 @@
 入口可以变化，Turn、Session、Context、工具和证据模型保持一致。
 
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![Go 1.24+](https://img.shields.io/badge/Go-1.24%2B-00ADD8?logo=go&logoColor=white)
 ![License](https://img.shields.io/badge/License-Apache--2.0-0B7285)
 ![Status](https://img.shields.io/badge/Status-Alpha-F59E0B)
 
@@ -25,6 +26,9 @@ Orbit 是一套紧凑的 Agent Harness。不同入口不用各自实现 Agent Lo
 提交给同一套 Runtime。Orbit 负责调度、取消、Context 组装、工具执行、Session
 持久化、Tracing 和投递。外部 Memory Backend 可以接入这套 Runtime，但当前发布
 不包含外部 Memory 实现。
+
+本仓库基于 [Orbit 基础版](https://github.com/2017874191-crypto/Orbit) 继续开发。基础版的 Python
+Runtime、Context、Tools/MCP 和评测代码在此保留，Go 管理器是面向本地多工作区的扩展。
 
 ## 本地工作区托管演示
 
@@ -60,7 +64,7 @@ flowchart LR
 Orbit 需要 Python 3.12。本机展示时，克隆仓库并以可编辑工具方式安装：
 
 ```powershell
-git clone --branch local-worker --single-branch https://github.com/2017874191-crypto/Orbit.v2.git
+git clone https://github.com/2017874191-crypto/Orbit.v2.git
 Set-Location Orbit.v2
 uv tool install --editable .
 ```

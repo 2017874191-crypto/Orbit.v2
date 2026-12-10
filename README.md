@@ -9,6 +9,7 @@ scheduled jobs, and message channels. The entry point changes; the Turn,
 Session, Context, tools, and evidence model stay the same.
 
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![Go 1.24+](https://img.shields.io/badge/Go-1.24%2B-00ADD8?logo=go&logoColor=white)
 ![License](https://img.shields.io/badge/License-Apache--2.0-0B7285)
 ![Status](https://img.shields.io/badge/Status-Alpha-F59E0B)
 
@@ -27,6 +28,10 @@ Runtime instead of building its own agent loop. Orbit owns scheduling,
 cancellation, Context assembly, tool execution, Session persistence, Tracing,
 and delivery. Optional Memory backends plug into that Runtime, but this release
 does not bundle an external Memory implementation.
+
+This repository extends the [original Orbit](https://github.com/2017874191-crypto/Orbit).
+Its Python Runtime, Context, Tools/MCP, and evaluation code remain here, with a
+Go supervisor added for local multi-workspace operation.
 
 ## Demo the local worker supervisor
 
@@ -65,7 +70,7 @@ flowchart LR
 Orbit requires Python 3.12. Clone the repository and install it locally as an editable tool:
 
 ```bash
-git clone --branch local-worker --single-branch https://github.com/2017874191-crypto/Orbit.v2.git
+git clone https://github.com/2017874191-crypto/Orbit.v2.git
 cd Orbit.v2
 uv tool install --editable .
 ```
