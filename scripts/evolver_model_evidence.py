@@ -6,6 +6,7 @@ import argparse
 import dataclasses
 import hashlib
 import json
+import platform
 import shutil
 import subprocess
 import sys
@@ -19,6 +20,37 @@ from orbit.evolver.launch.config import load_run_spec
 from orbit.evolver.launch.contract import LaunchContext
 from orbit.evolver.launch.registry import load_bench
 from orbit.evolver.orchestrator.state.journal import RoundJournal
+
+
+def compare_scores(root: Path, node_id: str) -> dict:
+    splits = {}
+    for split, baseline, candidate in (
+        ("train", "vanilla", node_id + "_confirm"),
+        ("held_out", "C0_sealed_test", node_id + "_sealed_test"),
+    ):
+        arms = []
+        for folder in (baseline, candidate):
+            groups: dict[str, list[dict]] = {}
+            for path in (root / "run/runs" / folder).glob("*_k*.json"):
+                record = json.loads(path.read_text())
+                if record["infra_error"] is not None:
+                    raise ValueError("comparison contains an infrastructure failure")
+                groups.setdefault(record["task_id"], []).append(record)
+            if not groups or any(len(items) != 2 or {r["k"] for r in items} != {0, 1} for items in groups.values()):
+                raise ValueError("comparison requires two complete attempts per task")
+            arms.append({task: all(r["success"] for r in records) for task, records in groups.items()})
+        left, right = arms
+        if left.keys() != right.keys():
+            raise ValueError("comparison task sets differ")
+        splits[split] = {
+            "tasks": len(left),
+            "base_passed": sum(left.values()),
+            "candidate_passed": sum(right.values()),
+            "fixed": [t for t in left if not left[t] and right[t]],
+            "regressed": [t for t in left if left[t] and not right[t]],
+            "per_task": {t: {"base": left[t], "candidate": right[t]} for t in sorted(left)},
+        }
+    return {"candidate": node_id, "splits": splits}
 
 
 def main() -> None:
@@ -76,6 +108,8 @@ def main() -> None:
     template = repo / "benchmarks/evolver/subject_template"
     manifest = {
         "orbit_commit": git(repo, "rev-parse", "HEAD"),
+        "uv_lock_sha256": hashlib.sha256((repo / "uv.lock").read_bytes()).hexdigest(),
+        "python": platform.python_version(),
         "worktree_clean": True,
         "subject_base": git(subject, "rev-parse", "HEAD"),
         "requested_model": model,
@@ -137,6 +171,8 @@ def main() -> None:
         save("sealed.json", bundle.unseal(journal.load(), orch) if bundle.unseal else {})
         outcomes = [outcome for round_result in result.rounds for outcome in round_result.outcomes]
         save("outcomes.json", [dataclasses.asdict(outcome) for outcome in outcomes])
+        if result.rounds and result.rounds[-1].promoted:
+            save("comparison.json", compare_scores(root, journal.load()[-1]["next_parent_id"]))
         for outcome in outcomes:
             node_path = root / "run" / "nodes" / (outcome.node_id + ".json")
             node = json.loads(node_path.read_text())
