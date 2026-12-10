@@ -9,7 +9,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from verify_orbitd import Model, daemon, model_fixture, wait_for, write_fixture_config
+from verify_orbitd import Model, daemon, model_fixture, python_executable, wait_for, write_fixture_config
 
 from orbit.utils.portable_lock import file_lock
 
@@ -145,7 +145,7 @@ def main() -> None:
     parser.add_argument("--orbitd", type=Path, required=True)
     parser.add_argument("--python", type=Path, default=Path(sys.executable))
     args = parser.parse_args()
-    binary, python = args.orbitd.resolve(strict=True), args.python.resolve(strict=True)
+    binary, python = args.orbitd.resolve(strict=True), python_executable(args.python)
     with model_fixture() as port, tempfile.TemporaryDirectory(prefix="orbitd-manager-crash-") as directory:
         verify(binary, python, Path(directory), port)
     print("PASS: orbitd forced-exit recovery before dispatch and after a tool side effect.")

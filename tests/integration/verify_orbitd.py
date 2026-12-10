@@ -26,6 +26,14 @@ from pathlib import Path
 READ_TASK = "Use read_file on README.md, summarize it in one sentence, and include its verification code exactly."
 
 
+def python_executable(path: Path) -> Path:
+    # Resolving a Unix venv symlink selects the base interpreter and loses the venv's dependencies.
+    executable = path.absolute()
+    if not executable.is_file():
+        raise FileNotFoundError(executable)
+    return executable
+
+
 def wait_for(check, timeout=40, *, interval=0.05):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
@@ -415,7 +423,7 @@ def main():
             parser.error("--smoke-report requires --provider-config")
         if args.smoke_report.exists():
             parser.error("--smoke-report must name a new file")
-    binary, python = args.orbitd.resolve(strict=True), args.python.resolve(strict=True)
+    binary, python = args.orbitd.resolve(strict=True), python_executable(args.python)
     with tempfile.TemporaryDirectory(prefix="orbitd-check-") as directory:
         home = Path(directory)
         if args.provider_config is None:

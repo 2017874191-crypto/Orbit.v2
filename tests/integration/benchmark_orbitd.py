@@ -16,7 +16,7 @@ import threading
 import time
 from pathlib import Path
 
-from verify_orbitd import daemon, fixture_env, model_fixture, wait_for, write_fixture_config
+from verify_orbitd import daemon, fixture_env, model_fixture, python_executable, wait_for, write_fixture_config
 
 POLL_INTERVAL = 0.002
 WARMUPS = 5
@@ -265,12 +265,13 @@ def main():
     args = parser.parse_args()
     if args.rounds < 1 or args.samples < 1:
         parser.error("--rounds and --samples must be positive")
+    python = python_executable(args.python)
     with args.orbitd.open("rb") as binary_file:
         binary_hash = hashlib.file_digest(binary_file, "sha256").hexdigest()
     with model_fixture() as port, tempfile.TemporaryDirectory(prefix="orbitd-bench-") as directory:
         report = benchmark(
             args.orbitd.resolve(),
-            args.python.resolve(),
+            python,
             Path(directory),
             port,
             args.rounds,
@@ -279,7 +280,7 @@ def main():
         )
     report["settings"] = {
         "platform": platform.platform(),
-        "python": subprocess.check_output([str(args.python.resolve()), "--version"], text=True, timeout=10).strip(),
+        "python": subprocess.check_output([str(python), "--version"], text=True, timeout=10).strip(),
         "orbitd_sha256": binary_hash,
         "rounds": args.rounds,
         "warmups_per_round": WARMUPS,
