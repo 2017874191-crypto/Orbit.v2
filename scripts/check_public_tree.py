@@ -45,6 +45,7 @@ ALLOWED_GITEE_FILES = {
     ".gitee/ISSUE_TEMPLATE.zh-CN.md",
     ".gitee/PULL_REQUEST_TEMPLATE.zh-CN.md",
 }
+ALLOWED_GITHUB_FILES = {".github/workflows/go-ci.yml"}
 FORBIDDEN_PATHS = {
     "AGENTS.md",
     "CHANGELOG.md",
@@ -142,7 +143,10 @@ def check_public_tree(root: Path, tracked_paths: Iterable[str] | None = None) ->
             if relative not in ALLOWED_GITEE_FILES:
                 findings.append(f"forbidden Gitee metadata path: {relative}")
                 continue
-        if relative in FORBIDDEN_PATHS or relative.startswith((".github/", "feishu/")):
+        if path.parts[0] == ".github" and relative not in ALLOWED_GITHUB_FILES:
+            findings.append(f"forbidden path: {relative}")
+            continue
+        if relative in FORBIDDEN_PATHS or relative.startswith("feishu/"):
             findings.append(f"forbidden path: {relative}")
             continue
         if path.parts[0] == "docs" and not _documentation_allowed(relative):
@@ -160,7 +164,7 @@ def check_public_tree(root: Path, tracked_paths: Iterable[str] | None = None) ->
             if relative not in ALLOWED_ROOT_FILES:
                 findings.append(f"unexpected root file: {relative}")
                 continue
-        elif path.parts[0] != ".gitee" and path.parts[0] not in ALLOWED_ROOT_DIRECTORIES:
+        elif path.parts[0] not in {".gitee", ".github"} and path.parts[0] not in ALLOWED_ROOT_DIRECTORIES:
             findings.append(f"unexpected root directory: {path.parts[0]}")
             continue
         if path.suffix.lower() in FORBIDDEN_ASSET_SUFFIXES:

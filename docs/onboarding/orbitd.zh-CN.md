@@ -77,10 +77,37 @@ Worker 崩溃时，管理器保存已经收到的完整事件。缺少终态的�
 
 ## 运行验收
 
+GitHub 的 `Orbitd CI` 在 push 和 pull request 时，分别用 Windows、Linux 的干净环境下载
+锁定依赖，运行 Go 构建、单测和 vet、公开内容检查、真实 Worker 验收及管理器崩溃恢复验收。
+模型回复由验收脚本内的本机夹具提供，无需模型 API Key。运行结果见
+[GitHub Actions](https://github.com/2017874191-crypto/Orbit.v2/actions/workflows/go-ci.yml)。
+
 ```powershell
+go mod download
+go mod verify
 go test ./...
+go vet ./...
 .\.venv\Scripts\python.exe tests/integration/verify_orbitd.py --orbitd .\orbitd.exe
 ```
+
+如果 `modernc.org/sqlite` 等模块下载超时，而系统代理可访问 Go 模块源，可先在当前 PowerShell
+中显式设置代理，再重跑上述命令。Go 的模块请求需要 `HTTPS_PROXY`，仅配置 Windows 系统代理
+时可能无法连接。以下设置只作用于当前终端及其子进程。
+
+```powershell
+$moduleSource = [Uri]'https://proxy.golang.org'
+$systemProxy = [System.Net.WebRequest]::GetSystemWebProxy().GetProxy($moduleSource)
+if ($systemProxy -ne $moduleSource) {
+    $env:HTTPS_PROXY = $systemProxy.AbsoluteUri
+    $env:HTTP_PROXY = $systemProxy.AbsoluteUri
+}
+$env:NO_PROXY = 'localhost,127.0.0.1,::1'
+go mod download
+go mod verify
+```
+
+依赖下载失败时先检查网络和 `go env GOPROXY`。保留 `go.sum` 与默认 `GOSUMDB` 校验，避免通过
+关闭校验解决下载问题。CI 使用执行器自身的网络，不依赖开发机上的代理地址。
 
 验收脚本启动本机模型夹具和两个实际 Worker，用临时工作区运行真实的 `edit_file` 工具。
 脚本逐项打印去重、并发准入、取消、崩溃恢复和重启后的事件记录。复现实验、性能数字和演示流程

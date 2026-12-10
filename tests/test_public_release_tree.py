@@ -62,6 +62,30 @@ def test_secret_bearing_file_extensions_are_rejected(tmp_path: Path) -> None:
     ]
 
 
+def test_only_the_public_go_workflow_is_allowed(tmp_path: Path) -> None:
+    workflow = tmp_path / ".github" / "workflows" / "go-ci.yml"
+    workflow.parent.mkdir(parents=True)
+    workflow.write_text("name: Orbitd CI\n", encoding="utf-8")
+
+    assert check_public_tree(
+        tmp_path,
+        tracked_paths=[".github/workflows/go-ci.yml", ".github/workflows/release.yml", ".github/maintainer-notes.md"],
+    ) == [
+        "forbidden path: .github/maintainer-notes.md",
+        "forbidden path: .github/workflows/release.yml",
+    ]
+
+
+def test_public_workflow_still_checks_content(tmp_path: Path) -> None:
+    workflow = tmp_path / ".github" / "workflows" / "go-ci.yml"
+    workflow.parent.mkdir(parents=True)
+    workflow.write_text("https://github.com/" + "Hackerismydream/" + "myna", encoding="utf-8")
+
+    assert check_public_tree(tmp_path, tracked_paths=[".github/workflows/go-ci.yml"]) == [
+        "private repository reference: .github/workflows/go-ci.yml"
+    ]
+
+
 def test_raw_benchmark_results_and_real_environment_tests_are_rejected(tmp_path: Path) -> None:
     result = tmp_path / "benchmarks" / "new_pack" / "results" / "raw-run.json"
     result.parent.mkdir(parents=True)
