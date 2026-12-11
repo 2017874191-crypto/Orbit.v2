@@ -29,10 +29,6 @@ cancellation, Context assembly, tool execution, Session persistence, Tracing,
 and delivery. Optional Memory backends plug into that Runtime, but this release
 does not bundle an external Memory implementation.
 
-This repository extends the [original Orbit](https://github.com/2017874191-crypto/Orbit).
-Its Python Runtime, Context, Tools/MCP, and evaluation code remain here, with a
-Go supervisor added for local multi-workspace operation.
-
 ## Demo the local worker supervisor
 
 `orbitd` is an optional Go supervisor for Orbit’s Python workers. It sets a
@@ -91,7 +87,7 @@ LLM credentials -> Memory explicitly off -> first real Turn
                 -> run location -> optional message channel
 ```
 
-The current Gitee release does not contain an external Memory implementation,
+The current release does not contain an external Memory implementation,
 so `--skip-memory` is the supported path. Orbit records
 `memory.backend = null`; it does not pretend that a missing backend is healthy.
 

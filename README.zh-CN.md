@@ -27,9 +27,6 @@ Orbit 是一套紧凑的 Agent Harness。不同入口不用各自实现 Agent Lo
 持久化、Tracing 和投递。外部 Memory Backend 可以接入这套 Runtime，但当前发布
 不包含外部 Memory 实现。
 
-本仓库基于 [Orbit 基础版](https://github.com/2017874191-crypto/Orbit) 继续开发。基础版的 Python
-Runtime、Context、Tools/MCP 和评测代码在此保留，Go 管理器是面向本地多工作区的扩展。
-
 ## 本地工作区托管演示
 
 可选的 Go 管理器 `orbitd` 监督 Python Worker，统一控制整机并发、去重提交，并在 SQLite
@@ -84,7 +81,7 @@ LLM 凭证 -> 明确关闭 Memory -> 第一条真实 Turn
          -> 运行位置 -> 可选消息渠道
 ```
 
-当前 Gitee 发布不包含外部 Memory 实现，因此 `--skip-memory` 是受支持的路径。
+当前发布不包含外部 Memory 实现，因此 `--skip-memory` 是受支持的路径。
 Orbit 会写入 `memory.backend = null`，不会把缺失的 Backend 伪装成健康状态。
 
 向导完成后：
@@ -178,7 +175,7 @@ orbit gateway --workspace "$PWD" --verbose
 该问题的 Pull Request。
 
 完整流程、分支说明和本地验证命令见[贡献指南](CONTRIBUTING.md)。Bug 报告请使用
-Gitee Issue 模板，并在公开内容中移除 Token、私钥、内部地址和个人数据。
+GitHub Issue 模板，并在公开内容中移除 Token、私钥、内部地址和个人数据。
 
 ## 开发与验证
 
