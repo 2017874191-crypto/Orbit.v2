@@ -2,10 +2,10 @@
 
 # Orbit.v2
 
-### 一套 Agent Runtime，跟你去每个工作入口。
+### 一套 Agent Runtime，覆盖多个入口。
 
-在终端、原生 TUI、后台 Gateway、定时任务和消息渠道中运行同一个会用工具的 Agent。
-入口可以变化，Turn、Session、Context、工具和证据模型保持一致。
+同一个 Agent 可以运行在终端、原生 TUI、Gateway、定时任务和消息渠道中。所有入口共用
+Turn、Session、Context、工具和证据模型。
 
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![Go 1.24+](https://img.shields.io/badge/Go-1.24%2B-00ADD8?logo=go&logoColor=white)
@@ -22,8 +22,7 @@
 
 ---
 
-Orbit 是一套紧凑的 Agent Harness。不同入口不用各自实现 Agent Loop，而是把 Turn
-提交给同一套 Runtime。Orbit 负责调度、取消、Context 组装、工具执行、Session
+Orbit 是一套 Agent Harness。不同入口把 Turn 提交给同一套 Runtime。Orbit 负责调度、取消、Context 组装、工具执行、Session
 持久化、Tracing 和投递。外部 Memory Backend 可以接入这套 Runtime，但当前发布
 不包含外部 Memory 实现。
 
@@ -81,8 +80,8 @@ LLM 凭证 -> 明确关闭 Memory -> 第一条真实 Turn
          -> 运行位置 -> 可选消息渠道
 ```
 
-当前发布不包含外部 Memory 实现，因此 `--skip-memory` 是受支持的路径。
-Orbit 会写入 `memory.backend = null`，不会把缺失的 Backend 伪装成健康状态。
+当前发布不包含外部 Memory 实现，请使用 `--skip-memory`。Orbit 会写入
+`memory.backend = null`。
 
 向导完成后：
 
@@ -158,11 +157,10 @@ orbit gateway --workspace "$PWD" --verbose
 [Memory 边界](docs/onboarding/memory.zh-CN.md)和
 [故障排查](docs/onboarding/troubleshooting.md)。
 
-## 发布仓库边界
+## 仓库内容
 
-这个仓库保留可发布源码、确定性测试、经过审核的 Benchmark 代码与 Fixture、
-安装器、Onboarding 文档和法律文件。开发计划、原始运行数据、真实凭证、私有环境说明
-和未发布的外部 Memory 制品不会进入发布仓库。
+这个仓库包含源码、测试、Benchmark 代码与 Fixture、安装器、Onboarding 文档和法律文件。
+开发计划、原始运行数据、真实凭证、私有环境说明和未发布的外部 Memory 制品不放在仓库中。
 
 公开 Benchmark 结果只适用于文档中写明的冻结 Workload 与 Verifier，不能外推为
 生产 SLA。评测入口见[评测索引](docs/evaluation/README.md)和

@@ -1,7 +1,6 @@
 # Orbit 首次使用
 
-这份指南只完成一个闭环：在你选定的 Git 仓库里安装 Orbit、配置 Provider，并收到
-第一条真实回复。
+按本指南安装 Orbit、配置 Provider，并在目标 Git 仓库中运行第一条 Turn。
 
 ## 1. 准备环境
 
@@ -33,8 +32,7 @@ cd /path/to/your-project
 orbit onboard --skip-memory
 ```
 
-当前发布不包含外部 Memory 实现，因此首次配置必须显式使用 `--skip-memory`。
-向导仍然保留完整的四步路径：
+当前发布不包含外部 Memory 实现，首次配置使用 `--skip-memory`。向导包含四步：
 
 ```mermaid
 flowchart LR
@@ -52,7 +50,7 @@ Provider 预检失败时，不要仅凭配置文件已经写入就继续宣称�
 
 `--skip-memory` 会写入 `memory.backend = null`，Local Skills、Session 和 Context
 仍然可以正常工作。随后向导通过完整 Runtime 发出一条请求。只有看到 `Agent:` 回复，
-首次使用闭环才算完成。
+看到 `Agent:` 回复后，首次配置完成。
 
 这一步可能产生 Provider 费用。使用 `--skip-test` 可以跳过，但跳过后只能说明配置
 已经写入，不能说明模型调用成功。

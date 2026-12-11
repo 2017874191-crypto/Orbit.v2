@@ -2,11 +2,11 @@
 
 # Orbit.v2
 
-### One Agent Runtime across every place you work.
+### One Agent Runtime for every entry point.
 
-Run the same tool-using agent in your terminal, native TUI, background Gateway,
-scheduled jobs, and message channels. The entry point changes; the Turn,
-Session, Context, tools, and evidence model stay the same.
+Run the same tool-using agent in the terminal, native TUI, Gateway, scheduled
+jobs, and message channels. All entry points use the same Turn, Session,
+Context, tool, and evidence model.
 
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![Go 1.24+](https://img.shields.io/badge/Go-1.24%2B-00ADD8?logo=go&logoColor=white)
@@ -23,8 +23,8 @@ Session, Context, tools, and evidence model stay the same.
 
 ---
 
-Orbit is a compact Agent Harness. Every host submits a Turn through the same
-Runtime instead of building its own agent loop. Orbit owns scheduling,
+Orbit is an Agent Harness. Every host submits a Turn to the same Runtime.
+Orbit handles scheduling,
 cancellation, Context assembly, tool execution, Session persistence, Tracing,
 and delivery. Optional Memory backends plug into that Runtime, but this release
 does not bundle an external Memory implementation.
@@ -87,9 +87,8 @@ LLM credentials -> Memory explicitly off -> first real Turn
                 -> run location -> optional message channel
 ```
 
-The current release does not contain an external Memory implementation,
-so `--skip-memory` is the supported path. Orbit records
-`memory.backend = null`; it does not pretend that a missing backend is healthy.
+The current release does not contain an external Memory implementation.
+Use `--skip-memory`. Orbit records `memory.backend = null`.
 
 After onboarding:
 
@@ -169,12 +168,12 @@ Read the [Memory boundary](docs/onboarding/memory.zh-CN.md) and
 [troubleshooting guide](docs/onboarding/troubleshooting.md) before changing a
 backend or handing the installation to another operator.
 
-## Release repository boundary
+## Repository contents
 
-This repository contains publishable source, deterministic tests, reviewed
-benchmark code and fixtures, installers, onboarding material, and legal
-notices. It excludes development plans, raw run artifacts, credentials, private
-environment instructions, and unpublished external Memory artifacts.
+This repository contains source code, tests, benchmark code and fixtures,
+installers, onboarding material, and legal notices. Development plans, raw run
+artifacts, credentials, private environment instructions, and unpublished
+external Memory artifacts are kept out of the repository.
 
 Public benchmark results apply only to the frozen workload and verifier named
 in their documents. They are not production SLAs. Start with the
