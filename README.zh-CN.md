@@ -95,7 +95,7 @@ orbit doctor --probe
 `orbit doctor --probe` 会发送一次真实模型请求。静态配置检查通过，或者跳过 probe，
 都不能证明 Provider 已经返回回复。
 
-[首次使用指南](docs/onboarding/README.zh-CN.md)包含 Private Release 鉴权、
+[首次使用指南](docs/onboarding/README.zh-CN.md)包含源码安装、
 非交互配置、精确验收命令和常见恢复路径。
 
 ## Orbit 负责什么

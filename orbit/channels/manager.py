@@ -53,14 +53,10 @@ def _missing_dep_hint(modname: str) -> str:
         return f"Run: uv sync --extra channel-{modname}"
     if sys.platform == "win32":
         return (
-            "Re-run the Orbit installer to add channels: "
-            '$h = @{Authorization="Bearer $env:ORBIT_GITEE_TOKEN"}; '
-            "irm https://github.com/2017874191-crypto/Orbit/raw/main/install.ps1 -Headers $h | iex"
+            "From the Orbit.v2 source checkout, re-run .\\install.ps1 to add channels."
         )
     return (
-        "Re-run the Orbit installer to add channels: "
-        "printf 'Authorization: Bearer %s\\n' \"$ORBIT_GITEE_TOKEN\" | "
-        "curl -fsSL -H @- https://github.com/2017874191-crypto/Orbit/raw/main/install.sh | sh"
+        "From the Orbit.v2 source checkout, re-run ./install.sh to add channels."
     )
 
 

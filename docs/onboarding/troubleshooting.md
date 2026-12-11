@@ -12,7 +12,7 @@ orbit plugins
 orbit doctor --json
 ```
 
-当前 Gitee 发布的受支持处理方式是显式关闭 Memory：
+当前发布的受支持处理方式是显式关闭 Memory：
 
 ```bash
 orbit onboard --skip-memory --reset
@@ -20,17 +20,17 @@ orbit onboard --skip-memory --reset
 
 `--reset` 会重新进入配置流程。执行前记录现有 Provider、Sandbox 和渠道选择。
 
-## 安装器无法读取 Private Release
+## 无法从 GitHub 安装
 
-确认当前账号可以访问仓库，并通过环境变量提供 Token：
+确认可以访问公开仓库，并在已安装 Python 3.12 与 `uv` 的环境中运行：
 
 ```bash
-export ORBIT_GITEE_TOKEN="<your-gitee-token>"
-./install.sh
+git clone https://github.com/2017874191-crypto/Orbit.v2.git
+cd Orbit.v2
+uv tool install --editable .
 ```
 
-不要把 Token 放进远程 URL、仓库文件或故障截图。需要固定制品时，使用维护者提供并
-经过校验的 `ORBIT_WHEEL_URL`。
+安装失败时检查 `uv` 输出中的 Python 版本和依赖下载错误。
 
 ## Provider 预检通过，第一条 Turn 失败
 

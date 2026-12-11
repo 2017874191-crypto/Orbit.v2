@@ -1,6 +1,6 @@
 # Orbit 国内 Windows PowerShell 一键安装脚本。
 #
-# 远程：设置 ORBIT_GITEE_TOKEN 后，使用 README 中的鉴权命令。
+# 远程安装需要显式提供可信的 ORBIT_WHEEL_URL。
 #
 # 目标：让全新 Windows 机器无需管理员权限即可运行 `orbit`。脚本具备幂等性，
 # 会复用已有工具并只补齐缺项：
@@ -8,15 +8,13 @@
 #   2. Node.js >= 22 （TUI 运行时；系统缺少时私有安装）
 #   3. orbit          （作为全局 uv 工具安装）
 #
-# 私有仓库阶段设置 ORBIT_GITEE_TOKEN；也可用 ORBIT_WHEEL_URL 固定 wheel。
+# 从本地源码安装，或用 ORBIT_WHEEL_URL 指定已发布 wheel。
 
 $ErrorActionPreference = "Stop"
 
 $MinNodeMajor = 22
 $OrbitHome = if ($env:ORBIT_HOME) { $env:ORBIT_HOME } else { Join-Path $HOME ".orbit" }
 $NodeRuntimeDir = Join-Path $OrbitHome "runtime"
-$OrbitGiteeOwner = if ($env:ORBIT_GITEE_OWNER) { $env:ORBIT_GITEE_OWNER } else { "htxoffical" }
-$OrbitGiteeRepo = if ($env:ORBIT_GITEE_REPO) { $env:ORBIT_GITEE_REPO } else { "orbit-harness" }
 $OrbitNodeMirror = if ($env:ORBIT_NODE_MIRROR) { $env:ORBIT_NODE_MIRROR.TrimEnd('/') } else { "https://mirrors.aliyun.com/nodejs-release" }
 $OrbitNodeChecksumBase = if ($env:ORBIT_NODE_CHECKSUM_BASE) { $env:ORBIT_NODE_CHECKSUM_BASE.TrimEnd('/') } else { "https://nodejs.org/dist" }
 $OrbitNpmRegistry = if ($env:ORBIT_NPM_REGISTRY) { $env:ORBIT_NPM_REGISTRY } else { "https://registry.npmmirror.com" }
@@ -201,18 +199,7 @@ function Resolve-OrbitReleaseAssets {
     if ($env:ORBIT_WHEEL_URL) {
         return $env:ORBIT_WHEEL_URL
     }
-    Write-Info "Resolving the latest Orbit release from Gitee..."
-    $headers = @{}
-    if ($env:ORBIT_GITEE_TOKEN) {
-        $headers["Authorization"] = "Bearer $env:ORBIT_GITEE_TOKEN"
-    }
-    $releaseApi = "https://gitee.com/api/v5/repos/$OrbitGiteeOwner/$OrbitGiteeRepo/releases/latest"
-    $release = Invoke-RestMethod $releaseApi -Headers $headers
-    $orbitAsset = $release.assets | Where-Object { $_.browser_download_url -match "/orbit_harness-[^/]+\.whl$" } | Select-Object -First 1
-    if (-not $orbitAsset) {
-        Fail "Could not resolve the latest Orbit wheel from Gitee. For a private repository, set ORBIT_GITEE_TOKEN; alternatively set ORBIT_WHEEL_URL."
-    }
-    return $orbitAsset.browser_download_url
+    Fail "Run this installer from an Orbit.v2 source checkout or set ORBIT_WHEEL_URL to a trusted wheel."
 }
 
 function Install-Orbit([string]$UvPath, [string]$NodePath) {
@@ -253,20 +240,6 @@ function Install-Orbit([string]$UvPath, [string]$NodePath) {
     } else {
         $wheelUrl = Resolve-OrbitReleaseAssets
         $wheelSource = $wheelUrl
-        $wheelTemp = $null
-        if ($env:ORBIT_GITEE_TOKEN -and $wheelUrl.StartsWith("https://gitee.com/")) {
-            $wheelName = [IO.Path]::GetFileName(([uri]$wheelUrl).AbsolutePath)
-            if (-not $wheelName.EndsWith(".whl")) {
-                Fail "Resolved Gitee asset is not a wheel: $wheelName"
-            }
-            $wheelTemp = Join-Path ([IO.Path]::GetTempPath()) ("orbit-wheel-" + [guid]::NewGuid().ToString("N"))
-            New-Item -ItemType Directory -Path $wheelTemp -Force | Out-Null
-            $wheelPath = Join-Path $wheelTemp $wheelName
-            $headers = @{ "Authorization" = "Bearer $env:ORBIT_GITEE_TOKEN" }
-            Write-Info "Downloading private Gitee release wheel..."
-            Invoke-WebRequest $wheelUrl -Headers $headers -OutFile $wheelPath
-            $wheelSource = $wheelPath
-        }
         Write-Info "  installing $wheelSource"
         $previousIndex = $env:UV_DEFAULT_INDEX
         $env:UV_DEFAULT_INDEX = $OrbitPyPIIndex
@@ -279,9 +252,6 @@ function Install-Orbit([string]$UvPath, [string]$NodePath) {
             if ($LASTEXITCODE -ne 0) { Fail "Orbit install failed." }
         } finally {
             $env:UV_DEFAULT_INDEX = $previousIndex
-            if ($wheelTemp -and (Test-Path $wheelTemp)) {
-                Remove-Item $wheelTemp -Recurse -Force -ErrorAction SilentlyContinue
-            }
         }
     }
     & $UvPath tool update-shell | Out-Null

@@ -102,8 +102,8 @@ orbit doctor --probe
 `orbit doctor --probe` sends a real model request. A static configuration check
 or a skipped probe does not prove that the Provider returned a reply.
 
-See the [first-use guide](docs/onboarding/README.zh-CN.md) for private Release
-authentication, non-interactive setup, exact acceptance checks, and recovery
+See the [first-use guide](docs/onboarding/README.zh-CN.md) for installation,
+non-interactive setup, exact acceptance checks, and recovery
 paths.
 
 ## What Orbit owns

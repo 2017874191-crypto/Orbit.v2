@@ -9,7 +9,7 @@ public media without committing binary artifacts.
 | `first-turn` | `orbit onboard --skip-memory` from language selection through the first reply | Provider selected, Memory explicitly disabled, and an `Agent:` reply | API key masked; disposable repository path |
 | `feishu-config` | Feishu Open Platform plus Orbit CLI | long connection, `im.message.receive_v1`, published version, and redacted channel config | App Secret, Encrypt Key, Verification Token, and tenant identity redacted |
 | `feishu-live` | one inbound Feishu message and the Orbit reply | accepted inbound event and reply in the same conversation | user names, open IDs, message IDs, and credentials redacted |
-| `agent-install` | released Orbit installation and JSON health check | installed version plus `orbit doctor --json` | Gitee Token, signed URL query strings, and local home paths redacted |
+| `agent-install` | released Orbit installation and JSON health check | installed version plus `orbit doctor --json` | credentials, signed URL query strings, and local home paths redacted |
 
 ## Capture rules
 

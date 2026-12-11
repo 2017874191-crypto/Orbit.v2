@@ -4,12 +4,11 @@
 
 ## 关联 Issue
 
-<!-- 例如：Closes #IXXXXXX -->
+<!-- 例如：Closes #123 -->
 
 ## 目标分支
 
 - [ ] `main`
-- [ ] `release/maintainer-profile`
 
 ## 验证
 

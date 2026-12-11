@@ -390,7 +390,7 @@ def test_hint_non_editable_points_to_installer(monkeypatch, raw):
     hint = _missing_dep_hint("wecom")
     assert "uv sync" not in hint
     assert "install.sh" in hint
-    assert "ORBIT_GITEE_TOKEN" in hint
+    assert "Orbit.v2 source checkout" in hint
 
 
 def test_hint_package_not_found_points_to_installer(monkeypatch):

@@ -19,7 +19,6 @@
 | 目标分支 | 用途 |
 | --- | --- |
 | `main` | Orbit 的公开发布基线、通用 Runtime、文档和贡献基础设施 |
-| `release/maintainer-profile` | 飞书开源社区 Maintainer Agent 业务场景 |
 
 每个可认领 Issue 都必须写明目标分支。Fork 后从对应的最新远端分支创建功能分支，
 Pull Request 也提交回同一个目标分支。不要根据修改文件的位置猜测目标分支。

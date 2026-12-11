@@ -1,7 +1,7 @@
 #!/bin/sh
 # Orbit 国内一键安装脚本（macOS/Linux）。
 #
-#   远程：设置 ORBIT_GITEE_TOKEN 后，使用 README 中不暴露令牌的鉴权命令。
+#   远程：显式设置 ORBIT_WHEEL_URL 指向可信的 wheel。
 #   本地：git clone ... && cd orbit && ./install.sh
 #
 # 目标：让全新机器无需手工步骤即可从任意目录运行 `orbit`。脚本具备幂等性，
@@ -10,7 +10,7 @@
 #   2. Node.js >= 22 （TUI 运行时；系统缺少时私有安装）
 #   3. orbit          （作为全局 uv 工具安装到 ~/.local/bin/orbit）
 #
-# 私有仓库阶段设置 ORBIT_GITEE_TOKEN；也可用 ORBIT_WHEEL_URL 固定 wheel。
+# 从本地源码安装，或用 ORBIT_WHEEL_URL 指定已发布 wheel。
 #
 # 刻意使用 POSIX sh，使脚本不仅能在 Bash 下运行，也支持 dash/ash。
 set -eu
@@ -19,8 +19,6 @@ set -eu
 MIN_NODE_MAJOR=22
 ORBIT_HOME="${ORBIT_HOME:-${HOME:?HOME is required, or set ORBIT_HOME explicitly}/.orbit}"
 NODE_RUNTIME_DIR="$ORBIT_HOME/runtime"
-ORBIT_GITEE_OWNER="${ORBIT_GITEE_OWNER:-htxoffical}"
-ORBIT_GITEE_REPO="${ORBIT_GITEE_REPO:-orbit-harness}"
 ORBIT_NODE_MIRROR="${ORBIT_NODE_MIRROR:-https://mirrors.aliyun.com/nodejs-release}"
 ORBIT_NODE_CHECKSUM_BASE="${ORBIT_NODE_CHECKSUM_BASE:-https://nodejs.org/dist}"
 ORBIT_NPM_REGISTRY="${ORBIT_NPM_REGISTRY:-https://registry.npmmirror.com}"
@@ -34,9 +32,6 @@ ok()    { printf '\033[1;32m+\033[0m %s\n' "$1"; }
 warn()  { printf '\033[1;33m!\033[0m %s\n' "$1" >&2; }
 die()   { printf '\033[1;31mx\033[0m %s\n' "$1" >&2; exit 1; }
 have()  { command -v "$1" >/dev/null 2>&1; }
-gitee_curl() {
-  printf 'Authorization: Bearer %s\n' "$ORBIT_GITEE_TOKEN" | curl -fsSL -H @- "$@"
-}
 cleanup() {
   if [ -n "$ORBIT_INSTALL_TMP" ] && [ -d "$ORBIT_INSTALL_TMP" ]; then
     rm -rf "$ORBIT_INSTALL_TMP"
@@ -184,40 +179,12 @@ install_orbit() {
       UV_DEFAULT_INDEX="$ORBIT_PYPI_INDEX" uv tool install --force -e "$script_dir"
     fi
   else
-    # 远程模式：安装最新发布的 wheel，其中包含由 CI 构建的
-    # ui-tui/dist/entry.js。此处刻意不从 Git 安装，因为 TUI 包是被 Git 忽略的
-    # 构建产物，Git 安装会得到无法启动 `orbit` 的包。可通过 ORBIT_WHEEL_URL
-    # 固定特定 wheel。
+    # 远程模式只安装显式指定的 wheel；源码安装在上面的本地分支中完成。
     wheel_url="${ORBIT_WHEEL_URL:-}"
     if [ -z "$wheel_url" ]; then
-      release_api="https://gitee.com/api/v5/repos/${ORBIT_GITEE_OWNER}/${ORBIT_GITEE_REPO}/releases/latest"
-      info "Resolving the latest Orbit release from Gitee..."
-      if [ -n "${ORBIT_GITEE_TOKEN:-}" ]; then
-        release_json="$(gitee_curl "$release_api" 2>/dev/null || true)"
-      else
-        release_json="$(curl -fsSL "$release_api" 2>/dev/null || true)"
-      fi
-      wheel_url="$(printf '%s' "$release_json" | grep -oE 'https://[^"]*/orbit_harness-[^"]*\.whl' | head -n1)"
+      die "Run this installer from an Orbit.v2 source checkout or set ORBIT_WHEEL_URL to a trusted wheel."
     fi
-    [ -n "$wheel_url" ] || die "Could not resolve the latest Orbit wheel from Gitee. For a private repository, set ORBIT_GITEE_TOKEN; alternatively set ORBIT_WHEEL_URL."
     wheel_source="$wheel_url"
-    if [ -n "${ORBIT_GITEE_TOKEN:-}" ]; then
-      case "$wheel_url" in
-        https://gitee.com/*)
-          ORBIT_INSTALL_TMP="$(mktemp -d)"
-          wheel_name="${wheel_url%%\?*}"
-          wheel_name="${wheel_name##*/}"
-          case "$wheel_name" in
-            *.whl) ;;
-            *) die "Resolved Gitee asset is not a wheel: $wheel_name" ;;
-          esac
-          wheel_path="$ORBIT_INSTALL_TMP/$wheel_name"
-          info "Downloading private Gitee release wheel..."
-          gitee_curl "$wheel_url" -o "$wheel_path"
-          wheel_source="$wheel_path"
-          ;;
-      esac
-    fi
     info "  installing $wheel_source"
     install_result=0
     UV_DEFAULT_INDEX="$ORBIT_PYPI_INDEX" uv tool install --force "orbit-harness[channels] @ $wheel_source" || install_result=$?

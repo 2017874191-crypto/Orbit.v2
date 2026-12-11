@@ -8,7 +8,7 @@ configuration, or initialize a repository the user did not select.
 
 - Target operating system: macOS/Linux or Windows.
 - Absolute path of the target Git repository.
-- Access to the private Gitee repository, or a trusted `ORBIT_WHEEL_URL`.
+- Access to the public Orbit.v2 GitHub repository and `uv`.
 - Provider choice and credentials supplied directly by the user.
 - Whether a real billed first Turn is allowed. Default to no without explicit
   authorization.
@@ -20,27 +20,24 @@ address from adapter names in the source tree.
 
 ## Installation
 
-For a private release, use the user's configured Gitee credentials and run the
-installer from the checkout:
+Install from the Orbit.v2 checkout:
 
 ```bash
-git clone https://github.com/2017874191-crypto/Orbit.git
-cd orbit-harness
-./install.sh
+git clone https://github.com/2017874191-crypto/Orbit.v2.git
+cd Orbit.v2
+uv tool install --editable .
 ```
 
 Windows PowerShell:
 
 ```powershell
-git clone https://github.com/2017874191-crypto/Orbit.git
-Set-Location orbit-harness
-.\install.ps1
+git clone https://github.com/2017874191-crypto/Orbit.v2.git
+Set-Location Orbit.v2
+uv tool install --editable .
 ```
 
-If the installer must read a private Release, accept `ORBIT_GITEE_TOKEN` from
-the user's environment. Do not print it, place it in a URL, or write it to a
-file. A `ORBIT_WHEEL_URL` can contain signed query parameters; redact them from
-reports and captured output.
+For the native TUI, use Node.js 22 to run `npm ci --prefix ui-tui` and
+`npm run build --prefix ui-tui`, then reinstall with `uv tool install --force --editable .`.
 
 ## User-owned configuration boundary
 

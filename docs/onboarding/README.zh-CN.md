@@ -5,30 +5,24 @@
 
 ## 1. 准备环境
 
-Orbit 需要 Python 3.12。原生 TUI 使用 Node.js 22；系统缺少合适版本时，安装器
-会下载私有 Node Runtime。
-
-仓库处于 Private 阶段时，先确认当前机器已经配置 Gitee 访问凭证：
+Orbit 需要 Python 3.12 和 `uv`。原生 TUI 需要 Node.js 22。
 
 ```bash
-git clone https://github.com/2017874191-crypto/Orbit.git
-cd orbit-harness
-./install.sh
+git clone https://github.com/2017874191-crypto/Orbit.v2.git
+cd Orbit.v2
+uv tool install --editable .
 ```
 
 Windows PowerShell：
 
 ```powershell
-git clone https://github.com/2017874191-crypto/Orbit.git
-Set-Location orbit-harness
-.\install.ps1
+git clone https://github.com/2017874191-crypto/Orbit.v2.git
+Set-Location Orbit.v2
+uv tool install --editable .
 ```
 
-安装器会从 Gitee Release 解析 Orbit wheel。Private Release 需要
-`ORBIT_GITEE_TOKEN`；如果维护者提供了固定并经过校验的 wheel，也可以设置
-`ORBIT_WHEEL_URL`。
-
-不要从来路不明的地址安装 wheel，也不要把 Token 写进仓库、命令截图或日志。
+如需完整 TUI，在仓库根目录用 Node.js 22 运行 `npm ci --prefix ui-tui` 和
+`npm run build --prefix ui-tui`，再运行 `uv tool install --force --editable .`。
 
 ## 2. 在目标仓库中启动向导
 
