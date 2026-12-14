@@ -63,6 +63,11 @@ class ReadFileTool(_FsTool):
     capability = ToolCapability(effect=ToolEffect.READ, concurrency_safe=True)
     _MAX_CHARS = 128_000
     _DEFAULT_LIMIT = 2000
+    _FOCUSED_LIMIT = 80
+
+    def __init__(self, workspace: Path | None = None, allowed_dir: Path | None = None, *, focused: bool = False):
+        super().__init__(workspace, allowed_dir)
+        self.focused = focused
 
     @property
     def name(self) -> str:
@@ -71,12 +76,16 @@ class ReadFileTool(_FsTool):
     @property
     def description(self) -> str:
         return (
-            "Read the contents of a file. Returns numbered lines. Use offset and limit to paginate through large files."
+            "Read numbered lines. For code edits start with anchor on the requested function in the target file. "
+            "Read other files only for specific missing dependencies. Reuse prior output; verify only changed lines. "
+            "Use offset and limit to expand if needed."
+            if self.focused
+            else "Read the contents of a file. Returns numbered lines. Use offset and limit to paginate through large files."
         )
 
     @property
     def parameters(self) -> dict[str, Any]:
-        return {
+        schema = {
             "type": "object",
             "properties": {
                 "path": {"type": "string", "description": "The file path to read"},
@@ -94,7 +103,18 @@ class ReadFileTool(_FsTool):
             "required": ["path"],
         }
 
-    async def execute(self, path: str, offset: int = 1, limit: int | None = None, **kwargs: Any) -> str:
+        if self.focused:
+            schema["properties"]["anchor"] = {
+                "type": "string",
+                "description": "Literal case-sensitive substring. Start at first matching line at or after offset.",
+                "minLength": 1,
+            }
+            schema["properties"]["limit"]["description"] = "Maximum lines (default 80 with anchor, otherwise 2000)"
+        return schema
+
+    async def execute(
+        self, path: str, offset: int = 1, limit: int | None = None, anchor: str | None = None, **kwargs: Any
+    ) -> str:
         try:
             fp = self._resolve(path)
             if not fp.exists():
@@ -113,7 +133,16 @@ class ReadFileTool(_FsTool):
                 return f"Error: offset {offset} is beyond end of file ({total} lines)"
 
             start = offset - 1
-            end = min(start + (limit or self._DEFAULT_LIMIT), total)
+            if self.focused and anchor is not None:
+                if not anchor.strip():
+                    return "Error: anchor must contain non-whitespace text"
+                match = next((i for i in range(start, total) if anchor in all_lines[i]), None)
+                if match is None:
+                    return f"No matching line at or after {offset} ({total} lines total). Try a shorter anchor."
+                start = match
+                offset = start + 1
+            default = self._FOCUSED_LIMIT if self.focused and anchor is not None else self._DEFAULT_LIMIT
+            end = min(start + (limit or default), total)
             numbered = [f"{start + i + 1}| {line}" for i, line in enumerate(all_lines[start:end])]
             result = "\n".join(numbered)
 
@@ -127,6 +156,8 @@ class ReadFileTool(_FsTool):
                 end = start + len(trimmed)
                 result = "\n".join(trimmed)
 
+            if self.focused and not result:
+                return f"Line {offset} exceeds the character limit. Use offset={offset + 1} to skip it."
             if end < total:
                 result += f"\n\n(Showing lines {offset}-{end} of {total}. Use offset={end + 1} to continue.)"
             else:

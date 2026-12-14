@@ -514,6 +514,7 @@ class RuntimeConfig(_Base):
     """
 
     checkpoint: CheckpointConfig = Field(default_factory=CheckpointConfig)
+    focused_reads: bool = False
 
 
 class TracingConfig(_Base):

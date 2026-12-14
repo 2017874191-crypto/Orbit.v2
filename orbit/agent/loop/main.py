@@ -136,6 +136,21 @@ _MAX_ITER_SYNTHESIS_PROMPT = (
     "conversation language)."
 )
 
+_FOCUSED_READ_HINT = (
+    "\n\n代码修改时先定位，按需扩展。任务给出目标文件和函数时，先只读该文件，"
+    "用 read_file 的 anchor 定位函数声明，limit 控制范围。只有遇到具体缺失的定义才读取其他文件，"
+    "禁止为了解全貌而逐个通读目录。复用已读内容，做满足要求的最小改动，修改后只复核相关片段。"
+    "若用户要求完整检查或确有必要，可以扩大范围。"
+)
+
+
+def _with_read_hint(messages: list[dict]) -> list[dict]:
+    """Keep the host policy out of stored history and never mutate the caller's messages."""
+    if messages and messages[0].get("role") == "system" and isinstance(messages[0].get("content"), str):
+        return [dict(messages[0], content=messages[0]["content"] + _FOCUSED_READ_HINT), *messages[1:]]
+    return messages
+
+
 # 只在合成调用自身失败时返回，绝不让 Turn 没有响应。
 _MAX_ITER_STATIC_FALLBACK = (
     "I reached the maximum number of tool call iterations ({n}) without "
@@ -529,7 +544,10 @@ class AgentLoop:
         函数内延迟导入是为避开 `orbit.agent.__init__` 的循环导入边界。
         """
         allowed_dir = self.workspace if self.restrict_to_workspace else None
-        for cls in (ReadFileTool, WriteFileTool, EditFileTool, ListDirTool, GrepTool, FindTool):
+        self.tools.register(
+            ReadFileTool(workspace=self.workspace, allowed_dir=allowed_dir, focused=self.runtime_config.focused_reads)
+        )
+        for cls in (WriteFileTool, EditFileTool, ListDirTool, GrepTool, FindTool):
             self.tools.register(cls(workspace=self.workspace, allowed_dir=allowed_dir))
         self.tools.register(SkillReadTool(self.context.skills))
         self.tools.register(
@@ -1292,8 +1310,11 @@ class AgentLoop:
             tool_defs = self.tools.get_definitions()
 
             # 先运行历史策略，使工具过滤先于缓存规划。
+            model_messages = messages
+            if self.runtime_config.focused_reads and self.tools.has("read_file"):
+                model_messages = _with_read_hint(messages)
             call_messages, call_tools, call_model = await self.strategies.before_llm_call(
-                messages,
+                model_messages,
                 tool_defs,
                 effective_model,
             )
