@@ -71,6 +71,7 @@ async def serve(runner, output: TextIO) -> None:
                     "tool_calls": result.tool_calls,
                     "tool_failures": result.tool_failures,
                     "explicit_reply": result.explicit_reply,
+                    "delivery": asdict(result.delivery),
                 },
             )
         elif turn.failure and not turn.failure.cancelled:
@@ -114,6 +115,7 @@ async def serve(runner, output: TextIO) -> None:
 
 async def run(workspace: Path, state: Path, config_path: Path, output: TextIO) -> None:
     from orbit.agent.spine_runner import AgentTurnRunner
+    from orbit.agent.verification import load_verifier
     from orbit.cli._helpers import make_lazy_provider
     from orbit.cli._runtime_assembly import assemble_runtime
     from orbit.config.loader import read_raw_or_raise
@@ -145,7 +147,8 @@ async def run(workspace: Path, state: Path, config_path: Path, output: TextIO) -
         )
         try:
             await runtime.start_memory_backend()
-            await serve(AgentTurnRunner(runtime.agent_loop, stream=False), output)
+            verifier = load_verifier(state, workspace)
+            await serve(AgentTurnRunner(runtime.agent_loop, stream=False, verifier=verifier), output)
         finally:
             await runtime.close()
 

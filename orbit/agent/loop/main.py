@@ -1741,6 +1741,7 @@ class AgentLoop:
         origin: Origin | None = None,
         drain: Drain | None = None,
         context_metadata_sink: dict[str, Any] | None = None,
+        outcome_sink: list[TurnOutcome] | None = None,
     ) -> tuple[str | None, list[str]] | None:
         """处理一个 `TurnRequest`，完成会话、上下文、迭代和事后流水线并返回回复。
 
@@ -1968,6 +1969,8 @@ class AgentLoop:
             drain=drain,
             origin=origin,
         )
+        if outcome_sink is not None:
+            outcome_sink.append(outcome)
         self._stash_recovery(key, outcome)
         if outcome.status == "error":
             raise ProviderTurnError(outcome.error_category or "unknown")
@@ -2157,6 +2160,7 @@ class AgentLoop:
         )
         from orbit.spine.message import Media
         from orbit.spine.runner import TurnOutcome
+        from orbit.spine.verification import DeliveryReport
 
         cid = req.conversation or f"{req.source.channel}:{req.source.chat_id}"
 
@@ -2164,6 +2168,7 @@ class AgentLoop:
         tool_calls = 0
         tool_failures = 0
         context_metadata: dict[str, Any] = {}
+        loop_outcomes = []
 
         async def on_token(text: str) -> None:
             nonlocal streamed
@@ -2273,6 +2278,7 @@ class AgentLoop:
                 origin=req.origin,
                 drain=drain,
                 context_metadata_sink=context_metadata,
+                outcome_sink=loop_outcomes,
             )
         except Exception:
             await self.close_executor()
@@ -2303,6 +2309,7 @@ class AgentLoop:
         return TurnOutcome(
             usage=usage,
             explicit_reply=out is not None or replied_via_tool,
+            delivery=DeliveryReport(loop_outcomes[0].status if loop_outcomes else "skipped"),
             tool_calls=tool_calls,
             tool_failures=tool_failures,
             memory_hits=int(context_metadata.get("memory_hits", 0) or 0),

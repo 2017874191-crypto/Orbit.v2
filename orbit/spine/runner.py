@@ -16,6 +16,7 @@ from typing import Protocol, runtime_checkable
 
 from orbit.spine.events import RunnerEvent, Usage
 from orbit.spine.turn import TurnRequest
+from orbit.spine.verification import DeliveryReport
 
 Emit = Callable[[RunnerEvent], Awaitable[None]]
 # 读取并移除当前 lane 待处理的 inject，以便在工具循环间隙合并。runner 可以
@@ -45,6 +46,7 @@ class TurnOutcome:
     context_path: str | None = None
     context_fallback_reason: str | None = None
     skill_source_failures: tuple[str, ...] = ()
+    delivery: DeliveryReport = DeliveryReport()
 
 
 @runtime_checkable

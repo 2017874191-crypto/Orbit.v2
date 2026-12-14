@@ -357,6 +357,7 @@ class Lane:
                     conversation_id=self._conversation_id,
                     tool_calls=outcome.tool_calls,
                     tool_failures=outcome.tool_failures,
+                    delivery=outcome.delivery,
                 )
             )
             return outcome

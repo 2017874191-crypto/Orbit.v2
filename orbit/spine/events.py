@@ -11,6 +11,7 @@ from enum import StrEnum
 from typing import Any
 
 from orbit.spine.message import Media, Source
+from orbit.spine.verification import DeliveryReport
 
 
 @dataclass(frozen=True)
@@ -82,6 +83,7 @@ class TurnEnded:
     conversation_id: str | None = None
     tool_calls: int = 0
     tool_failures: int = 0
+    delivery: DeliveryReport = DeliveryReport()
 
 
 # 可投递 event 由 runner 发出，并路由到 Outlet。

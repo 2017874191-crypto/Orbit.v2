@@ -52,6 +52,7 @@ def test_turn_outcome_is_frozen_with_usage_reply_and_tool_evidence():
         "context_path",
         "context_fallback_reason",
         "skill_source_failures",
+        "delivery",
     }
     with pytest.raises(dataclasses.FrozenInstanceError):
         o.explicit_reply = False

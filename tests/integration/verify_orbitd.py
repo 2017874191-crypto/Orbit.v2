@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import hashlib
 import http.client
 import json
 import os
@@ -256,6 +257,22 @@ def acceptance(binary: Path, python: Path, home: Path, model_port: int):
     marker = workspaces["alpha"] / "target.txt"
     marker.write_text("anchor\n", encoding="utf-8")
     write_fixture_config(root / "config.json", model_port)
+    contract = root / "workers" / "workspace-alpha" / "delivery.json"
+    contract.parent.mkdir(parents=True)
+    digest = hashlib.sha256(b"written\r\nanchor\r\n" if os.name == "nt" else b"written\nanchor\n").hexdigest()
+    rules = {
+        "duplicate": {
+            "path": "target.txt",
+            "sha256": digest,
+            "prompt_sha256": hashlib.sha256(b"edit-once").hexdigest(),
+        },
+        "no-dedup": {
+            "path": "target.txt",
+            "sha256": "0" * 64,
+            "prompt_sha256": hashlib.sha256(b"edit-no-dedup").hexdigest(),
+        },
+    }
+    contract.write_text(json.dumps(rules), encoding="utf-8")
 
     with daemon(binary, python, root, workspaces, 1) as client:
         pids = wait_for(client.workers)
@@ -297,6 +314,15 @@ def acceptance(binary: Path, python: Path, home: Path, model_port: int):
         cut = events(turn_id)[3]["seq"]
         assert [e["kind"] for e in events(turn_id, cut)] == ["tool", "reply", "completed"]
         persisted_tail = events(turn_id, cut)
+        delivery = persisted_tail[-1]["data"]["delivery"]
+        assert delivery["decision"] == "accepted" and delivery["artifact"]["sha256"] == digest, delivery
+        inspected = subprocess.check_output(
+            [str(binary), "inspect", "--listen", f"127.0.0.1:{client.port}", turn_id],
+            env={**os.environ, "ORBITD_TOKEN": client.token},
+            text=True,
+            timeout=10,
+        )
+        assert "Decision: accepted" in inspected and digest in inspected, inspected
 
         marker.write_text("anchor\n", encoding="utf-8")
         no_dedup_ids = set()
@@ -305,6 +331,9 @@ def acceptance(binary: Path, python: Path, home: Path, model_port: int):
             assert code == 202
             no_dedup_ids.add(control["turn_id"])
             status(control["turn_id"], "completed")
+            delivery = events(control["turn_id"])[-1]["data"]["delivery"]
+            assert delivery["execution"] == "completed" and delivery["decision"] == "review_artifact", delivery
+        print("Delivery: verified output accepted; wrong digest flagged for review; inspect shows evidence.")
         assert len(no_dedup_ids) == 2
         assert marker.read_text(encoding="utf-8").splitlines().count("written") == Model.edits["edit-no-dedup"] == 2
         print("Dedup: same key -> 1 turn, 1 execution, 1 write; fresh keys -> 2 turns, 2 executions, 2 writes.")

@@ -77,6 +77,7 @@ def test_turn_ended_carries_usage_latency_and_explicit_reply():
         "conversation_id",
         "tool_calls",
         "tool_failures",
+        "delivery",
     }
     event = TurnEnded(usage=Usage(1, 2, 3), latency_ms=1.0, explicit_reply=True)
     assert event.tool_calls == 0

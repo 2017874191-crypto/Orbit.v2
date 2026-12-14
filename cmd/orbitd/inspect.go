@@ -106,10 +106,22 @@ func describeTurn(out io.Writer, current turn, last, lastTool event) error {
 	if last.Seq != 0 {
 		fmt.Fprintf(&report, "Last event: #%d %s at %s\n", last.Seq, last.Kind, last.ObservedAt)
 		var detail struct {
-			Reason string `json:"reason"`
+			Reason   string
+			Delivery *struct {
+				Execution, Decision string
+				Artifact            struct{ Verdict, Reason, SHA256 string }
+			}
 		}
-		if json.Unmarshal(last.Data, &detail) == nil && detail.Reason != "" {
+		_ = json.Unmarshal(last.Data, &detail)
+		if detail.Reason != "" {
 			fmt.Fprintf(&report, "Reason: %s\n", detail.Reason)
+		}
+		if d := detail.Delivery; d != nil {
+			fmt.Fprintf(&report, "Execution: %s\nArtifact: %s (%s)\nDecision: %s\n",
+				d.Execution, d.Artifact.Verdict, d.Artifact.Reason, d.Decision)
+			if d.Artifact.SHA256 != "" {
+				fmt.Fprintf(&report, "SHA256: %s\n", d.Artifact.SHA256)
+			}
 		}
 	}
 	if lastTool.Seq == 0 {
