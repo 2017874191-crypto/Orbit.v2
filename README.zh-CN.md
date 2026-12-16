@@ -1,63 +1,12 @@
-<div align="center">
+# Orbit.v2 使用指南
 
-# Orbit.v2
+[项目首页](README.md) · [English](docs/onboarding/README.en.md)
 
-### 一套 Agent Runtime，覆盖多个入口。
-
-同一个 Agent 可以运行在终端、原生 TUI、Gateway、定时任务和消息渠道中。所有入口共用
-Turn、Session、Context、工具和证据模型。
-
-![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
-![Go 1.24+](https://img.shields.io/badge/Go-1.24%2B-00ADD8?logo=go&logoColor=white)
-![License](https://img.shields.io/badge/License-Apache--2.0-0B7285)
-![Status](https://img.shields.io/badge/Status-Alpha-F59E0B)
-
-[快速开始](#从安装到第一条真实回复) ·
-[首次使用指南](docs/onboarding/README.zh-CN.md) ·
-[飞书接入](docs/onboarding/feishu.zh-CN.md) ·
-[Agent 安装契约](docs/onboarding/agent-install.md) ·
-[English](README.md)
-
-</div>
-
----
-
-Orbit 是一套 Agent Harness。不同入口把 Turn 提交给同一套 Runtime。Orbit 负责调度、取消、Context 组装、工具执行、Session
-持久化、Tracing 和投递。外部 Memory Backend 可以接入这套 Runtime，但当前发布
-不包含外部 Memory 实现。
-
-## 本地工作区托管演示
-
-可选的 Go 管理器 `orbitd` 监督 Python Worker，统一控制整机并发、去重提交，并在 SQLite
-中保留状态和事件。演示会在 Worker 改完文件后终止进程。旧任务进入 `unknown`，文件保留
-一次写入，新 Worker 继续接单。
-
-Windows 上准备 Go 1.24+ 和 `uv`，在仓库根目录执行以下命令。脚本会构建 `orbitd`、
-准备 Python 环境，并用本机固定模型响应复现结果。
-
-```powershell
-.\scripts\demo-orbitd.ps1
-```
-
-[托管使用指南](docs/onboarding/orbitd.zh-CN.md) ·
-[五分钟演示与实测对照](docs/onboarding/orbitd-evidence.zh-CN.md)
-
-```mermaid
-flowchart LR
-    U["你"] --> H["CLI · TUI · Gateway · Cron · 飞书"]
-    H --> S["Spine"]
-    S --> T["Turn Runner"]
-    T --> A["Agent Loop"]
-    A <--> C["Context"]
-    A <--> M["可选 Memory"]
-    A <--> X["Tools · MCP · Sandbox"]
-    A <--> P["Providers"]
-    T --> E["Session · Tracing · Delivery"]
-```
+[工作区托管指南](docs/onboarding/orbitd.zh-CN.md) · [故障演示与实测](docs/onboarding/orbitd-evidence.zh-CN.md)
 
 ## 从安装到第一条真实回复
 
-Orbit 需要 Python 3.12。本机展示时，克隆仓库并以可编辑工具方式安装：
+准备 Python 3.12 和 uv，在终端运行以下命令。
 
 ```powershell
 git clone https://github.com/2017874191-crypto/Orbit.v2.git
@@ -73,7 +22,7 @@ cd /path/to/your-project
 orbit onboard --skip-memory
 ```
 
-向导按照第一个可验证结果组织为四步：
+配置向导会引导你完成以下步骤。
 
 ```text
 LLM 凭证 -> 明确关闭 Memory -> 第一条真实 Turn

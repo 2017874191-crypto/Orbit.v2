@@ -1,7 +1,7 @@
 # Third-Party Notices
 
 Orbit is licensed under the Apache License 2.0. This repository continues the
-[original Orbit](https://github.com/2017874191-crypto/Orbit) and incorporates code from the
+original Orbit project and incorporates code from the
 following MIT-licensed projects. Their copyright notices and license texts are
 retained in `LICENSES/`.
 
