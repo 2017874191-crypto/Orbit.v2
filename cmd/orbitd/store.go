@@ -73,6 +73,9 @@ func openStore(root string, workspaces map[string]string) (*store, error) {
 			kind TEXT NOT NULL, data TEXT, observed_at TEXT NOT NULL
 		);
 		CREATE INDEX IF NOT EXISTS events_cursor ON events(turn_id,seq);
+		CREATE TABLE IF NOT EXISTS reviews (
+			turn_id TEXT PRIMARY KEY REFERENCES turns(id), report TEXT NOT NULL
+		);
 	`)
 	s := &store{db: db}
 	if err == nil {

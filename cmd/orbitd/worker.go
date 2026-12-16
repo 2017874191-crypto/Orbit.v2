@@ -48,7 +48,7 @@ func launchWorker(python, workspace, state, config string) (*worker, error) {
 	cmd := exec.Command(python, "-u", "-m", "orbit.worker", "--workspace", workspace, "--state", state, "--config", config)
 	for _, variable := range os.Environ() {
 		key, _, _ := strings.Cut(variable, "=")
-		if !strings.EqualFold(key, "ORBITD_TOKEN") && !strings.EqualFold(key, "ORBIT_HOME") {
+		if !strings.EqualFold(key, "ORBITD_TOKEN") && !strings.EqualFold(key, "ORBITD_VIEW_TOKEN") && !strings.EqualFold(key, "ORBIT_HOME") {
 			cmd.Env = append(cmd.Env, variable)
 		}
 	}

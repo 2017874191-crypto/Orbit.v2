@@ -39,6 +39,7 @@ Windows 上准备 Go 1.24+ 和 `uv`，在仓库根目录执行以下命令。脚
 .\scripts\demo-orbitd.ps1
 ```
 
+[本地任务控制台与仓库修复](docs/onboarding/console.zh-CN.md) ·
 [托管使用指南](docs/onboarding/orbitd.zh-CN.md) ·
 [五分钟演示与实测对照](docs/onboarding/orbitd-evidence.zh-CN.md)
 

@@ -1,0 +1,61 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;color:#172939;background:#fff;--muted:#5c7182;--line:#dfe6eb;--sea:#00735f}
+body,h1,h2,p,pre,ol{margin:0}
+header,.row,.facts,.checks{display:flex;align-items:center;gap:16px}
+header{height:66px;background:#102835;color:#d7e6ed;padding:0 28px}
+strong{font-size:22px;display:flex;align-items:center;gap:10px;color:white}
+.logo{font:34px/1 Arial;color:#70e4c4}
+#connection{margin-left:auto;font-size:13px;color:#98e6cf}
+button,input{font:inherit;border:1px solid var(--line);background:white;color:inherit;border-radius:7px;padding:8px 11px}
+button{cursor:pointer;font-size:13px;font-weight:600;padding:5px 11px;color:var(--sea)}
+button:hover{background:#e6f6f2}
+input{width:100%}
+form{max-width:410px;margin:10vh auto;padding:24px}
+form input{margin:8px 0 20px}
+form button{background:var(--sea);color:white;width:100%;padding:11px}
+form button:hover{background:#00554b}
+#error,.bad{color:#b13a20}
+#layout{display:grid;grid-template-columns:clamp(266px,23vw,340px) minmax(0,1fr)}
+aside{height:calc(100vh - 66px);overflow:auto;background:#f4f7f9;border-right:1px solid var(--line);padding:24px 16px}
+.row{justify-content:space-between}
+aside input{margin:18px 0;font-size:14px}
+nav button{display:block;width:100%;padding:15px 12px;margin-bottom:8px;text-align:left;border-color:transparent;color:inherit;background:transparent;font-size:15px}
+nav button.selected{background:white;border-color:#a9cdc7;box-shadow:inset 3px 0 var(--sea)}
+small,.meta,summary,#filename,#empty{font-size:13px;color:var(--muted)}
+small{display:block;font-weight:400;margin-top:7px}
+nav button span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+main{height:calc(100vh - 66px);overflow:auto;padding:28px clamp(20px,3vw,64px)}
+article{max-width:1460px;margin:auto}
+h1{font-size:clamp(22px,2vw,32px);line-height:1.45;margin:18px 0 12px;overflow-wrap:anywhere}
+h2{font-size:18px}
+summary{cursor:pointer;width:fit-content}
+.facts{border-block:1px solid var(--line);margin:22px 0;display:grid;grid-template-columns:repeat(4,1fr);padding:18px 0;color:var(--muted);font-size:13px}
+b{display:block;font-size:19px;color:#162f43}
+.good{color:var(--sea)}
+#verdict{margin-bottom:16px}
+#failures{margin-bottom:20px;color:#9a4019;background:#fff5e5;border-color:#efd5b3}
+#notice{padding:12px 16px;background:#fff4db;color:#824800;margin-bottom:22px}
+.columns{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(245px,1fr);gap:30px}
+section+section{border-left:1px solid var(--line);padding-left:26px}
+pre{font:14px/1.7 Consolas,"Microsoft YaHei",monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 18px}
+#answer{font-family:inherit;font-size:15px;line-height:1.85}
+#review{margin-bottom:28px}
+#progress{padding:20px;background:#edf7f5;margin-bottom:22px;border-radius:8px}
+#latest{font-size:23px;color:var(--sea);font-weight:600;margin:12px 0}
+.checks{align-items:stretch;margin:15px 0 20px;gap:8px}
+.checks div{flex:1;min-width:0;padding:12px;background:#f3f7f9;border-radius:6px;font-size:13px}
+.checks pre{margin:8px 0 0}
+#patch{background:#112a38;color:#d8e7ee;padding:14px 0;max-height:420px;overflow:auto;border-radius:7px}
+#patch span{display:block;padding:0 14px}
+.add{color:#96f4ce;background:#164039}
+.del{color:#ffc5bb;background:#4a3037}
+.hunk{color:#95c8ff}
+ol{list-style:none;padding:3px 0 0 9px;margin:18px 0}
+li{position:relative;border-left:1px solid #c7d9df;padding:0 0 18px 22px;font-size:14px;overflow-wrap:anywhere}
+li:before{content:"";position:absolute;left:-5px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--sea)}
+li.bad:before{background:#b13a20}
+li:last-child{border-color:transparent}
+li small{margin:2px 0}
+@media(max-width:1040px){.columns{grid-template-columns:1fr}section+section{padding:15px 0;border:0;border-top:1px solid var(--line)}}
+@media(max-width:720px){#layout{display:block}aside,main{height:auto}aside{max-height:265px;padding:12px}header{padding:0 12px;gap:8px}header>span:nth-child(2){display:none}.facts{grid-template-columns:1fr 1fr}.checks{display:block}.meta{overflow-wrap:anywhere}#copy{flex-shrink:0}}

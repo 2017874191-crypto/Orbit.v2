@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbit · 任务控制台</title>
+<link rel="stylesheet" href="/console/style.css"><script defer src="/console/app.js"></script>
+</head><body>
+<header><strong><span class="logo">◎</span> Orbit</strong><span>任务控制台</span>
+<span id="connection" role="status">未连接</span><button id="logout" hidden>断开</button></header>
+<form id="login">
+<h1>连接本机工作区</h1>
+<label for="key">只读访问密钥</label>
+<input type="password" id="key" placeholder="ORBITD_VIEW_TOKEN" required autocomplete="off">
+<button>查看任务</button><p id="error" role="alert"></p>
+</form>
+<div id="layout" hidden>
+<aside>
+<div class="row"><h2>任务记录</h2><button id="refresh">刷新</button></div>
+<input type="search" id="search" placeholder="搜索编号、工作区或任务" aria-label="搜索已加载任务">
+<nav id="tasks"></nav><button id="more" hidden>加载更早任务</button>
+</aside>
+<main>
+<p id="empty">等待终端提交任务</p>
+<article hidden>
+<div class="row meta"><span id="workspace"></span><button id="copy">复制任务 ID</button></div>
+<h1 id="title"></h1><details id="request"><summary>完整请求</summary><pre id="prompt"></pre></details>
+<div class="facts"><div>执行状态<b id="status"></b></div><div>工具调用<b id="calls"></b></div><div>总 Token<b id="tokens"></b></div><div>终端复测<b id="retest"></b></div></div>
+<p id="verdict" hidden></p>
+<button id="failures" hidden></button>
+<p id="notice"></p>
+<div class="columns"><section>
+<div id="progress" hidden><h2>最近一次操作</h2><p id="latest"></p><small id="elapsed"></small></div>
+<div id="review" hidden>
+<div class="row"><h2>修复前后</h2><button id="download">下载补丁</button></div>
+<div class="checks"><div>修复前<pre id="before"></pre></div><div>修复后<pre id="after"></pre></div></div>
+<h2>代码改动</h2><p id="filename"></p><pre id="patch"></pre>
+<details><summary>复测时间和文件指纹</summary><pre id="digest"></pre></details>
+</div>
+<h2>模型回复</h2><pre id="answer"></pre>
+<details><summary>用量与验收记录</summary><pre id="raw"></pre></details>
+</section>
+<section><div class="row"><h2>执行过程</h2><small>最新在前</small></div><ol id="timeline"></ol></section>
+</div></article>
+</main></div></body></html>

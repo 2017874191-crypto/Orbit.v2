@@ -54,6 +54,7 @@ type manager struct {
 	workspaces map[string]*workspaceWorker
 	limit      int
 	token      string
+	viewToken  string
 }
 
 func (m *manager) routes() http.Handler {
@@ -63,8 +64,14 @@ func (m *manager) routes() http.Handler {
 	mux.HandleFunc("GET /turns/{id}", m.get)
 	mux.HandleFunc("GET /turns/{id}/events", m.events)
 	mux.HandleFunc("POST /turns/{id}/cancel", m.cancel)
+	mux.HandleFunc("POST /turns/{id}/review", m.saveReview)
+	console := m.consoleRoutes()
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
+		if m.viewToken != "" && strings.HasPrefix(r.URL.Path, "/console/") {
+			console.ServeHTTP(w, r)
+			return
+		}
 		if subtle.ConstantTimeCompare([]byte(r.Header.Get("Authorization")), []byte("Bearer "+m.token)) != 1 {
 			respond(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
 			return
@@ -225,6 +232,10 @@ func run(ctx context.Context, addr, root, python, config, token string, paths wo
 		return err
 	}
 	m := &manager{limit: limit, token: token, workspaces: map[string]*workspaceWorker{}}
+	m.viewToken = os.Getenv("ORBITD_VIEW_TOKEN")
+	if m.viewToken != "" && (len(m.viewToken) < 16 || m.viewToken == token) {
+		return errors.New("ORBITD_VIEW_TOKEN needs at least 16 bytes and must differ from ORBITD_TOKEN")
+	}
 	for id, path := range paths {
 		resolved, err := absolute(path)
 		if err != nil {
